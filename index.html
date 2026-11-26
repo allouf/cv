@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="lang-en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -456,7 +456,7 @@
       a, .contact-info a { border-bottom: none; text-decoration: underline; }
     }
 
-    /* language variants via ?lang=en | ?lang=ar (default: both) */
+    /* Language variants via ?lang=en, ?lang=ar or ?lang=both. */
     html.lang-en #ar-content { display: none; }
     html.lang-ar #en-content { display: none; }
     html.lang-ar #ar-content { page-break-before: auto; }
@@ -469,28 +469,38 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>
     (function () {
-      var m = /[?&]lang=(en|ar|both)/.exec(window.location.search);
-      document.documentElement.classList.add('lang-' + (m ? m[1] : 'both'));
-    })();
-    document.addEventListener('DOMContentLoaded', function () {
-      var btn = document.getElementById('langSwitchBtn');
-      if (btn) {
-        btn.addEventListener('click', function () {
-          var html = document.documentElement;
-          var current = html.className.match(/lang-(en|ar|both)/);
-          var next = 'both';
-          if (current) {
-            if (current[1] === 'en') next = 'ar';
-            else if (current[1] === 'ar') next = 'en';
-            else next = 'en';
-          }
-          html.classList.remove('lang-en', 'lang-ar', 'lang-both');
-          html.classList.add('lang-' + next);
-          var url = window.location.pathname + '?lang=' + next + window.location.hash;
+      const root = document.documentElement;
+      const url = new URL(window.location.href);
+      const requested = url.searchParams.get('lang');
+      let language = requested === 'ar' || requested === 'both' ? requested : 'en';
+
+      function showLanguage() {
+        root.classList.remove('lang-en', 'lang-ar', 'lang-both');
+        root.classList.add('lang-' + language);
+        root.lang = language === 'ar' ? 'ar' : 'en';
+      }
+
+      showLanguage();
+      document.addEventListener('DOMContentLoaded', function () {
+        const button = document.getElementById('langSwitchBtn');
+
+        function updateButton() {
+          const next = language === 'ar' ? 'en' : 'ar';
+          button.textContent = next === 'ar' ? 'العربية' : 'English';
+          button.lang = next;
+          button.dir = next === 'ar' ? 'rtl' : 'ltr';
+        }
+
+        updateButton();
+        button.addEventListener('click', function () {
+          language = language === 'ar' ? 'en' : 'ar';
+          showLanguage();
+          updateButton();
+          url.searchParams.set('lang', language);
           history.replaceState(null, '', url);
         });
-      }
-    });
+      });
+    })();
   </script>
 </head>
 <body>
@@ -498,7 +508,7 @@
   <div class="cv-inner">
     <!-- language selector button -->
     <div class="lang-toggle">
-      <button class="toggle-btn" id="langSwitchBtn">🇸🇦 العربية / EN</button>
+      <button class="toggle-btn" id="langSwitchBtn" type="button" lang="ar" dir="rtl">العربية</button>
     </div>
 
     <!-- ========================= ENGLISH CONTENT (default) ========================= -->
